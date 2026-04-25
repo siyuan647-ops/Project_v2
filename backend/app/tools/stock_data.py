@@ -153,26 +153,25 @@ def _get_stock_info_polygon(ticker: str) -> str:
     if addr.get("city") or addr.get("state"):
         country = f"{addr.get('state', '')} US".strip()
 
-    fields = {
-        "Company": r.get("name", "N/A"),
-        "Sector / SIC": r.get("sic_description", "N/A"),
-        "Industry (SIC code)": r.get("sic_code", "N/A"),
-        "Country / HQ": country,
-        "Market Cap": r.get("market_cap", "N/A"),
-        "Current Price (last daily close)": last_close if last_close is not None else "N/A",
-        "52-Week High (approx from daily bars)": high_52w if high_52w is not None else "N/A",
-        "52-Week Low (approx from daily bars)": low_52w if low_52w is not None else "N/A",
-        "Primary exchange": r.get("primary_exchange", "N/A"),
-        "List date": r.get("list_date", "N/A"),
-        "Employees (approx)": r.get("total_employees", "N/A"),
-        "Weighted shares outstanding": r.get("weighted_shares_outstanding", "N/A"),
-        "PE / Beta / margins": "N/A (not on Polygon ticker overview; use filings or another feed)",
-    }
-    lines = [f"**{k}**: {v}" for k, v in fields.items()]
+    lines = [
+        f"**[{ticker}] Company**: {r.get('name', 'N/A')}",
+        f"**[{ticker}] Sector**: {r.get('sic_description', 'N/A')}",
+        f"**[{ticker}] Industry**: {r.get('sic_code', 'N/A')}",
+        f"**[{ticker}] Country/HQ**: {country}",
+        f"**[{ticker}] Market Cap**: {r.get('market_cap', 'N/A')}",
+        f"**[{ticker}] Current Price**: ${last_close:.2f}" if last_close else f"**[{ticker}] Current Price**: N/A",
+        f"**[{ticker}] 52-Week High**: ${high_52w:.2f}" if high_52w else f"**[{ticker}] 52-Week High**: N/A",
+        f"**[{ticker}] 52-Week Low**: ${low_52w:.2f}" if low_52w else f"**[{ticker}] 52-Week Low**: N/A",
+        f"**[{ticker}] Shares Outstanding**: {r.get('weighted_shares_outstanding', 'N/A')}",
+        f"**[{ticker}] Exchange**: {r.get('primary_exchange', 'N/A')}",
+        "",
+        f"**[{ticker}] Note**: PE ratio not available from Polygon ticker endpoint. "
+        f"To calculate PE: Use Current Price above ÷ EPS from financial statements.",
+    ]
     out = "**Source: Polygon.io**\n\n" + "\n".join(lines)
     desc = r.get("description") or ""
     if desc:
-        out += f"\n\n**Business description**: {desc[:900]}"
+        out += f"\n\n**[{ticker}] Business description**: {desc[:900]}"
     return out
 
 
@@ -203,6 +202,114 @@ def _get_price_history_polygon(ticker: str, period: str = "1y") -> str:
     return "## Monthly Closing Prices (Polygon.io)\n" + "\n".join(lines)
 
 
+def _extract_key_metrics(financials: dict) -> dict:
+    """Extract key financial metrics from raw financial data."""
+    metrics = {}
+    inc = financials.get("income_statement", {})
+    bs = financials.get("balance_sheet", {})
+    cf = financials.get("cash_flow_statement", {})
+
+    # Revenue
+    rev = inc.get("revenues", {})
+    metrics["revenue"] = rev.get("value", rev.get("amount", "N/A"))
+    metrics["revenue_unit"] = rev.get("unit", "USD")
+
+    # Net Income
+    ni = inc.get("net_income_loss", {})
+    metrics["net_income"] = ni.get("value", ni.get("amount", "N/A"))
+
+    # Gross Profit
+    gp = inc.get("gross_profit", {})
+    metrics["gross_profit"] = gp.get("value", gp.get("amount", "N/A"))
+
+    # Operating Income
+    op = inc.get("operating_income_loss", {})
+    metrics["operating_income"] = op.get("value", op.get("amount", "N/A"))
+
+    # Total Assets
+    ta = bs.get("assets", {})
+    metrics["total_assets"] = ta.get("value", ta.get("amount", "N/A"))
+
+    # Total Debt
+    td = bs.get("liabilities", {})
+    metrics["total_liabilities"] = td.get("value", td.get("amount", "N/A"))
+
+    # Shareholders Equity
+    se = bs.get("equity", {})
+    metrics["shareholders_equity"] = se.get("value", se.get("amount", "N/A"))
+
+    # Cash
+    cash = bs.get("cash_and_cash_equivalents", {})
+    metrics["cash"] = cash.get("value", cash.get("amount", "N/A"))
+
+    # Calculate ratios if data available
+    try:
+        rev_val = float(metrics["revenue"]) if metrics["revenue"] != "N/A" else 0
+        ni_val = float(metrics["net_income"]) if metrics["net_income"] != "N/A" else 0
+        gp_val = float(metrics["gross_profit"]) if metrics["gross_profit"] != "N/A" else 0
+        op_val = float(metrics["operating_income"]) if metrics["operating_income"] != "N/A" else 0
+        se_val = float(metrics["shareholders_equity"]) if metrics["shareholders_equity"] != "N/A" else 0
+        ta_val = float(metrics["total_assets"]) if metrics["total_assets"] != "N/A" else 0
+
+        if rev_val > 0:
+            metrics["gross_margin"] = round(gp_val / rev_val * 100, 2)
+            metrics["operating_margin"] = round(op_val / rev_val * 100, 2)
+            metrics["net_margin"] = round(ni_val / rev_val * 100, 2)
+        if se_val > 0:
+            metrics["roe"] = round(ni_val / se_val * 100, 2)
+        if ta_val > 0:
+            metrics["roa"] = round(ni_val / ta_val * 100, 2)
+    except (ValueError, TypeError):
+        pass
+
+    return metrics
+
+
+def _format_metrics_summary(ticker: str, metrics: dict, period: str = "N/A") -> str:
+    """Format key metrics into a readable summary."""
+    lines = [f"## [{ticker}] Financial Summary (Period: {period})", ""]
+
+    # Income Statement
+    lines.append("### Income Statement")
+    if metrics.get("revenue") != "N/A":
+        lines.append(f"- Revenue: {metrics['revenue']:,.0f} {metrics.get('revenue_unit', 'USD')}")
+    if metrics.get("gross_profit") != "N/A":
+        lines.append(f"- Gross Profit: {metrics['gross_profit']:,.0f}")
+    if metrics.get("operating_income") != "N/A":
+        lines.append(f"- Operating Income: {metrics['operating_income']:,.0f}")
+    if metrics.get("net_income") != "N/A":
+        lines.append(f"- Net Income: {metrics['net_income']:,.0f}")
+    lines.append("")
+
+    # Profitability Ratios
+    lines.append("### Profitability Ratios")
+    if "gross_margin" in metrics:
+        lines.append(f"- Gross Margin: {metrics['gross_margin']}%")
+    if "operating_margin" in metrics:
+        lines.append(f"- Operating Margin: {metrics['operating_margin']}%")
+    if "net_margin" in metrics:
+        lines.append(f"- Net Margin: {metrics['net_margin']}%")
+    if "roe" in metrics:
+        lines.append(f"- ROE: {metrics['roe']}%")
+    if "roa" in metrics:
+        lines.append(f"- ROA: {metrics['roa']}%")
+    lines.append("")
+
+    # Balance Sheet
+    lines.append("### Balance Sheet Highlights")
+    if metrics.get("total_assets") != "N/A":
+        lines.append(f"- Total Assets: {metrics['total_assets']:,.0f}")
+    if metrics.get("total_liabilities") != "N/A":
+        lines.append(f"- Total Liabilities: {metrics['total_liabilities']:,.0f}")
+    if metrics.get("shareholders_equity") != "N/A":
+        lines.append(f"- Shareholders' Equity: {metrics['shareholders_equity']:,.0f}")
+    if metrics.get("cash") != "N/A":
+        lines.append(f"- Cash & Equivalents: {metrics['cash']:,.0f}")
+    lines.append("")
+
+    return "\n".join(lines)
+
+
 def _format_financial_block(title: str, obj: Any, budget: int) -> tuple[str, int]:
     if obj is None or obj == {}:
         return "", budget
@@ -218,11 +325,11 @@ def _get_financial_statements_polygon(ticker: str) -> str:
     try:
         data = _polygon_get(
             "/vX/reference/financials",
-            {"ticker": t, "limit": 4, "timeframe": "annual"},
+            {"ticker": t, "limit": 2, "timeframe": "annual"},  # Reduced from 4 to 2
         )
     except RuntimeError as e:
         return (
-            f"Polygon financials unavailable for '{ticker}': {e}\n"
+            f"[{ticker}] Polygon financials unavailable: {e}\n"
             "Your Polygon plan may require Stock Financials access, or use the newer "
             "stocks/financials/v* endpoints per Polygon docs. Fallback: unset POLYGON_API_KEY "
             "to use yfinance for this tool only is not automatic; add yfinance path if needed."
@@ -230,31 +337,26 @@ def _get_financial_statements_polygon(ticker: str) -> str:
 
     results = data.get("results") or []
     if not results:
-        return f"No Polygon financial filings returned for '{ticker}'."
+        return f"[{ticker}] No Polygon financial filings returned."
 
-    parts: list[str] = ["**Source: Polygon.io (SEC-derived financials)**\n"]
-    budget = 14000
-    for i, row in enumerate(results):
-        if budget < 500:
-            parts.append("\n... further filing periods omitted ...")
-            break
-        header = (
-            f"### Filing {i + 1}: period_of_report "
-            f"{row.get('period_of_report_date', 'N/A')} "
-            f"filing_date {row.get('filing_date', 'N/A')}\n"
-        )
-        parts.append(header)
-        fin = row.get("financials") or {}
-        for key, title in (
-            ("income_statement", "Income statement"),
-            ("balance_sheet", "Balance sheet"),
-            ("cash_flow_statement", "Cash flow statement"),
-        ):
-            block, _ = _format_financial_block(title, fin.get(key), min(budget, 4500))
-            if block:
-                parts.append(block)
-                budget -= len(block)
-    return "\n".join(parts) if len(parts) > 1 else f"No structured financials in Polygon response for '{ticker}'."
+    parts: list[str] = [f"**[{ticker}] Source: Polygon.io (SEC-derived financials)**\n"]
+
+    # Only process the most recent filing for cleaner output
+    row = results[0]
+    period = row.get('period_of_report_date', 'N/A')
+    fin = row.get("financials") or {}
+
+    # Extract and format key metrics
+    metrics = _extract_key_metrics(fin)
+    summary = _format_metrics_summary(ticker, metrics, period)
+    parts.append(summary)
+
+    # Add raw data note
+    parts.append("### Raw Financial Data (Abbreviated)")
+    parts.append("Full detailed statements available in source API.")
+    parts.append("")
+
+    return "\n".join(parts)
 
 
 # ── Public API (Polygon if configured, else yfinance) ─────────────────
@@ -278,29 +380,29 @@ def _get_stock_info_yfinance(ticker: str) -> str:
     if not info or info.get("regularMarketPrice") is None:
         return f"No data found for ticker '{ticker}'. Please verify the symbol."
 
-    fields = {
-        "Company": info.get("longName", "N/A"),
-        "Sector": info.get("sector", "N/A"),
-        "Industry": info.get("industry", "N/A"),
-        "Country": info.get("country", "N/A"),
-        "Market Cap": info.get("marketCap", "N/A"),
-        "Current Price": info.get("regularMarketPrice", info.get("currentPrice", "N/A")),
-        "52-Week High": info.get("fiftyTwoWeekHigh", "N/A"),
-        "52-Week Low": info.get("fiftyTwoWeekLow", "N/A"),
-        "PE Ratio (TTM)": info.get("trailingPE", "N/A"),
-        "Forward PE": info.get("forwardPE", "N/A"),
-        "PB Ratio": info.get("priceToBook", "N/A"),
-        "Dividend Yield": info.get("dividendYield", "N/A"),
-        "Beta": info.get("beta", "N/A"),
-        "Profit Margin": info.get("profitMargins", "N/A"),
-        "Revenue Growth": info.get("revenueGrowth", "N/A"),
-        "Earnings Growth": info.get("earningsGrowth", "N/A"),
-    }
+    current_price = info.get("regularMarketPrice") or info.get("currentPrice")
+    lines = [
+        f"**[{ticker}] Company**: {info.get('longName', 'N/A')}",
+        f"**[{ticker}] Sector**: {info.get('sector', 'N/A')}",
+        f"**[{ticker}] Industry**: {info.get('industry', 'N/A')}",
+        f"**[{ticker}] Country**: {info.get('country', 'N/A')}",
+        f"**[{ticker}] Market Cap**: {info.get('marketCap', 'N/A')}",
+        f"**[{ticker}] Current Price**: ${current_price:.2f}" if current_price else f"**[{ticker}] Current Price**: N/A",
+        f"**[{ticker}] 52-Week High**: ${info.get('fiftyTwoWeekHigh', 'N/A')}",
+        f"**[{ticker}] 52-Week Low**: ${info.get('fiftyTwoWeekLow', 'N/A')}",
+        f"**[{ticker}] PE Ratio (TTM)**: {info.get('trailingPE', 'N/A')}",
+        f"**[{ticker}] Forward PE**: {info.get('forwardPE', 'N/A')}",
+        f"**[{ticker}] PB Ratio**: {info.get('priceToBook', 'N/A')}",
+        f"**[{ticker}] Dividend Yield**: {info.get('dividendYield', 'N/A')}",
+        f"**[{ticker}] Beta**: {info.get('beta', 'N/A')}",
+        f"**[{ticker}] Profit Margin**: {info.get('profitMargins', 'N/A')}",
+        f"**[{ticker}] Revenue Growth**: {info.get('revenueGrowth', 'N/A')}",
+        f"**[{ticker}] Earnings Growth**: {info.get('earningsGrowth', 'N/A')}",
+    ]
     summary = info.get("longBusinessSummary", "")
-    lines = [f"**{k}**: {v}" for k, v in fields.items()]
     result = "**Source: Yahoo Finance (yfinance)**\n\n" + "\n".join(lines)
     if summary:
-        result += f"\n\n**Business Summary**: {summary[:600]}"
+        result += f"\n\n**[{ticker}] Business Summary**: {summary[:600]}"
     return result
 
 
@@ -318,23 +420,63 @@ async def get_financial_statements(ticker: str) -> str:
 
 def _get_financial_statements_yfinance(ticker: str) -> str:
     stock = yf.Ticker(ticker)
-    parts: list[str] = []
+    parts: list[str] = [f"**[{ticker}] Source: Yahoo Finance (yfinance)**\n"]
 
-    inc = stock.financials
-    if inc is not None and not inc.empty:
-        parts.append("## Income Statement (Annual)\n" + inc.to_string())
+    # Get info for key metrics
+    info = stock.info or {}
 
-    bs = stock.balance_sheet
-    if bs is not None and not bs.empty:
-        parts.append("## Balance Sheet (Annual)\n" + bs.to_string())
+    # Build structured summary
+    lines = [f"## [{ticker}] Financial Summary", ""]
 
-    cf = stock.cashflow
-    if cf is not None and not cf.empty:
-        parts.append("## Cash Flow Statement (Annual)\n" + cf.to_string())
+    # Key metrics from info
+    lines.append("### Key Financial Metrics")
+    if info.get("totalRevenue"):
+        lines.append(f"- Revenue: {info['totalRevenue']:,.0f}")
+    if info.get("netIncome"):
+        lines.append(f"- Net Income: {info['netIncome']:,.0f}")
+    if info.get("grossMargins"):
+        lines.append(f"- Gross Margin: {info['grossMargins']*100:.1f}%")
+    if info.get("operatingMargins"):
+        lines.append(f"- Operating Margin: {info['operatingMargins']*100:.1f}%")
+    if info.get("profitMargins"):
+        lines.append(f"- Net Margin: {info['profitMargins']*100:.1f}%")
+    if info.get("returnOnEquity"):
+        lines.append(f"- ROE: {info['returnOnEquity']*100:.1f}%")
+    if info.get("returnOnAssets"):
+        lines.append(f"- ROA: {info['returnOnAssets']*100:.1f}%")
+    lines.append("")
 
-    if not parts:
-        return f"No financial statements available for '{ticker}'."
-    return "**Source: Yahoo Finance (yfinance)**\n\n" + "\n\n".join(parts)
+    # Valuation
+    lines.append("### Valuation Metrics")
+    if info.get("trailingPE"):
+        lines.append(f"- PE Ratio (TTM): {info['trailingPE']:.2f}")
+    if info.get("forwardPE"):
+        lines.append(f"- Forward PE: {info['forwardPE']:.2f}")
+    if info.get("priceToBook"):
+        lines.append(f"- PB Ratio: {info['priceToBook']:.2f}")
+    if info.get("enterpriseToEbitda"):
+        lines.append(f"- EV/EBITDA: {info['enterpriseToEbitda']:.2f}")
+    lines.append("")
+
+    # Balance Sheet
+    lines.append("### Balance Sheet Highlights")
+    if info.get("totalAssets"):
+        lines.append(f"- Total Assets: {info['totalAssets']:,.0f}")
+    if info.get("totalDebt"):
+        lines.append(f"- Total Debt: {info['totalDebt']:,.0f}")
+    if info.get("totalCash"):
+        lines.append(f"- Cash: {info['totalCash']:,.0f}")
+    if info.get("debtToEquity"):
+        lines.append(f"- Debt-to-Equity: {info['debtToEquity']:.2f}")
+    lines.append("")
+
+    parts.append("\n".join(lines))
+
+    # Add note about detailed statements
+    parts.append("### Detailed Financial Statements")
+    parts.append("Raw financial data available via Yahoo Finance API.")
+
+    return "\n".join(parts)
 
 
 @logged_tool("get_price_history")

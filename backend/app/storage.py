@@ -373,6 +373,110 @@ class ConversationStore:
                 """
             )
 
+            # Phase 2: Advanced Memory System - Episodic Memories (User-specific)
+            await conn.execute(
+                f"""
+                CREATE TABLE IF NOT EXISTS episodic_memories (
+                    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    user_id         TEXT NOT NULL,
+                    memory_type     TEXT NOT NULL,  -- 'preference', 'risk_attitude', 'sector_preference', 'decision', 'background', 'taboo'
+                    content         TEXT NOT NULL,
+                    embedding       vector({dim}),
+                    importance      REAL NOT NULL DEFAULT 0.5,  -- base importance (0-1)
+                    current_weight  REAL NOT NULL DEFAULT 0.5,  -- current weight after forgetting curve
+                    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    last_accessed   TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    access_count    INTEGER DEFAULT 0,
+                    source          TEXT NOT NULL DEFAULT 'agent_active',  -- 'agent_active', 'reflection', 'explicit'
+                    confidence      REAL NOT NULL DEFAULT 0.8,
+                    expires_at      TIMESTAMPTZ,
+                    conversation_id TEXT REFERENCES conversations(id)
+                )
+                """
+            )
+
+            await conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_episodic_user
+                    ON episodic_memories(user_id, memory_type, created_at DESC)
+                """
+            )
+
+            await conn.execute(
+                f"""
+                CREATE INDEX IF NOT EXISTS idx_episodic_embedding
+                    ON episodic_memories
+                    USING ivfflat (embedding vector_cosine_ops)
+                    WITH (lists = 50)
+                """
+            )
+
+            await conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_episodic_weight
+                    ON episodic_memories(user_id, current_weight DESC, last_accessed DESC)
+                """
+            )
+
+            # Phase 2: Semantic Memories (Shared Knowledge Base)
+            await conn.execute(
+                f"""
+                CREATE TABLE IF NOT EXISTS semantic_memories (
+                    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    memory_type     TEXT NOT NULL,  -- 'concept', 'market_fact', 'industry_knowledge', 'policy'
+                    content         TEXT NOT NULL,
+                    embedding       vector({dim}),
+                    importance      REAL NOT NULL DEFAULT 0.5,
+                    category        TEXT NOT NULL,  -- 'market', 'industry', 'concept', 'policy'
+                    source          TEXT,
+                    verified        BOOLEAN DEFAULT false,
+                    source_count    INTEGER DEFAULT 1,
+                    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+                """
+            )
+
+            await conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_semantic_category
+                    ON semantic_memories(category, memory_type, created_at DESC)
+                """
+            )
+
+            await conn.execute(
+                f"""
+                CREATE INDEX IF NOT EXISTS idx_semantic_embedding
+                    ON semantic_memories
+                    USING ivfflat (embedding vector_cosine_ops)
+                    WITH (lists = 50)
+                """
+            )
+
+            # Phase 2: User Profiles
+            await conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS user_profiles (
+                    user_id             TEXT PRIMARY KEY,
+                    risk_preference     TEXT,  -- 'conservative', 'moderate', 'aggressive'
+                    preferred_sectors   TEXT[],  -- ['technology', 'healthcare', ...]
+                    avoided_sectors     TEXT[],  -- ['real_estate', 'tobacco', ...]
+                    key_facts           JSONB DEFAULT '{}',
+                    summary             TEXT,
+                    last_updated        TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+                """
+            )
+
+            # Add user_id to conversations table
+            await conn.execute(
+                """
+                ALTER TABLE conversations
+                ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES user_profiles(user_id)
+                """
+            )
+
     # ------------------------------------------------------------------
     # Conversations
     # ------------------------------------------------------------------

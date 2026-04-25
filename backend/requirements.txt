@@ -1,3 +1,6 @@
+# Use CPU-only PyTorch to reduce image size (no CUDA)
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 fastapi==0.115.*
 uvicorn[standard]==0.34.*
 pydantic-settings==2.*
@@ -33,3 +36,11 @@ sse-starlette==2.2.*
 
 # Security
 slowapi>=0.1.9,<1
+
+# LangGraph + MCP
+langgraph>=0.2,<0.3
+langchain-openai>=0.2,<0.3
+mcp>=1.0,<2.0
+
+# Frontend
+streamlit>=1.40,<2

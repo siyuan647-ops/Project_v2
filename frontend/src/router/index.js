@@ -1,12 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomePage from '../views/HomePage.vue'
-import AdvisorView from '../views/AdvisorView.vue'
-import CreditView from '../views/CreditView.vue'
+import HomeView from '../views/HomeView.vue'
+import AnalyzeView from '../views/AnalyzeView.vue'
 
 const routes = [
-  { path: '/', name: 'Home', component: HomePage },
-  { path: '/advisor', name: 'Advisor', component: AdvisorView },
-  { path: '/credit', name: 'Credit', component: CreditView },
+  { path: '/', name: 'Home', component: HomeView },
+  { path: '/analyze', name: 'Analyze', component: AnalyzeView },
 ]
 
 const router = createRouter({

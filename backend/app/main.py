@@ -12,7 +12,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from app.config import settings
-from app.routers import advisor, credit
+from app.routers import analyze, credit
 from app.storage import ConversationStore, store as _store_singleton
 
 logger = logging.getLogger(__name__)
@@ -75,7 +75,7 @@ async def api_key_auth(request: Request, call_next):
 
 
 # ── Routers ─────────────────────────────────────────────────────────
-app.include_router(advisor.router, prefix="/api/advisor", tags=["advisor"])
+app.include_router(analyze.router, prefix="/api", tags=["analyze"])
 app.include_router(credit.router, prefix="/api/credit", tags=["credit"])
 
 
@@ -127,10 +127,8 @@ async def get_error_logs_for_conversation(conversation_id: str, limit: int = 20)
 @app.post("/api/admin/backfill-memory")
 async def backfill_memory(limit: int = 100):
     """Backfill memory chunks for existing conversations (idempotent)."""
-    from app.memory_ingest import backfill_all
-
-    results = await backfill_all(limit=limit)
-    return {"backfilled_conversations": len(results), "details": results}
+    # Note: memory_ingest module removed, backfill not available
+    return {"message": "Memory backfill temporarily unavailable", "limit": limit}
 
 
 @app.get("/api/admin/audit-stats")
@@ -242,40 +240,18 @@ async def get_memory_status(conversation_id: str):
 @app.post("/api/admin/memory/compress/{conversation_id}")
 async def force_memory_compression(conversation_id: str):
     """Force memory compression for a conversation."""
-    from app.memory_compression import check_and_compress_memory
-
-    try:
-        result = await check_and_compress_memory(conversation_id)
-        return {
-            "conversation_id": conversation_id,
-            "compression_triggered": result,
-        }
-    except Exception as e:
-        logger.error(f"Failed to compress memory: {e}")
-        return JSONResponse(status_code=500, content={"detail": str(e)})
+    # Note: memory_compression module removed
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Memory compression temporarily unavailable"}
+    )
 
 
 @app.post("/api/admin/memory/reflect/{conversation_id}")
 async def force_memory_reflection(conversation_id: str):
     """Force self-reflection for a conversation."""
-    from app.memory_reflection import trigger_reflection
-
-    try:
-        latest_turn = await _store_singleton.get_latest_turn(conversation_id)
-        reflections = await trigger_reflection(conversation_id, latest_turn)
-        return {
-            "conversation_id": conversation_id,
-            "current_turn": latest_turn,
-            "reflections_generated": len(reflections),
-            "reflections": [
-                {
-                    "type": r["type"],
-                    "content": r["content"],
-                    "confidence": r.get("confidence"),
-                }
-                for r in reflections
-            ],
-        }
-    except Exception as e:
-        logger.error(f"Failed to trigger reflection: {e}")
-        return JSONResponse(status_code=500, content={"detail": str(e)})
+    # Note: memory_reflection module removed
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Memory reflection temporarily unavailable"}
+    )

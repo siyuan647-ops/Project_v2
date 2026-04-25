@@ -12,8 +12,7 @@
           class="nav-menu"
         >
           <el-menu-item index="/">首页</el-menu-item>
-          <el-menu-item index="/advisor">智能投资顾问</el-menu-item>
-          <el-menu-item index="/credit">信用风险预测</el-menu-item>
+          <el-menu-item index="/analyze">智能分析</el-menu-item>
         </el-menu>
       </div>
     </el-header>

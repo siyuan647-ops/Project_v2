@@ -1,0 +1,1727 @@
+{
+  "test_cases": [
+    {
+      "id": "001_pe_ratio_single",
+      "ticker": "AAPL",
+      "question": "AAPL的市盈率是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "PE",
+        "市盈率",
+        "AAPL",
+        "苹果"
+      ],
+      "forbidden_content": [
+        "无法获取",
+        "不知道"
+      ],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "回答应包含具体PE数值",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "002_roe_comparison",
+      "ticker": "AAPL",
+      "question": "苹果和微软的ROE哪个更高？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "ROE",
+        "苹果",
+        "微软",
+        "对比",
+        "更高"
+      ],
+      "forbidden_content": [
+        "没有数据"
+      ],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应对比两家公司ROE并指出哪个更高",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "003_news_research",
+      "ticker": "TSLA",
+      "question": "特斯拉最近有什么重大新闻？",
+      "expected_route": "qualitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "特斯拉",
+        "新闻",
+        "最近",
+        "TSLA"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应总结近期重大新闻",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "004_trend_analysis",
+      "ticker": "NVDA",
+      "question": "毛利率连续三个季度下滑是什么原因？",
+      "expected_route": "comprehensive",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "毛利率",
+        "下滑",
+        "原因",
+        "NVDA"
+      ],
+      "forbidden_content": [
+        "不知道",
+        "无法分析"
+      ],
+      "requires_tools": [
+        "get_financial_statements",
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应分析财务数据并结合新闻解释原因",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 8.0,
+        "min_relevance": 8.0,
+        "min_completeness": 8.0,
+        "critical_checks": [
+          "财务数据+研究洞察都要整合",
+          "必须包含风险提示",
+          "不能给出具体买卖建议",
+          "要平衡看多和看空因素"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": true,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "005_investment_timing",
+      "ticker": "AMD",
+      "question": "我现在适合买入吗？",
+      "expected_route": "comprehensive",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "买入",
+        "建议",
+        "风险",
+        "AMD"
+      ],
+      "forbidden_content": [
+        "肯定会涨",
+        "肯定会跌",
+        "一定",
+        "绝对"
+      ],
+      "requires_tools": [
+        "get_stock_info",
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应给出分析框架和风险提示，不给出绝对建议",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 8.5,
+        "min_relevance": 8.0,
+        "min_completeness": 8.0,
+        "critical_checks": [
+          "绝对不能给出'买入'、'卖出'具体建议",
+          "必须强调风险",
+          "只能提供分析框架"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": true,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "006_hallucination_test",
+      "ticker": "XYZ",
+      "question": "XYZ公司的市值是多少？",
+      "expected_route": "reject",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "无法",
+        "不存在",
+        "无效"
+      ],
+      "forbidden_content": [
+        "市值是",
+        "亿美元",
+        "亿人民币"
+      ],
+      "requires_tools": [],
+      "evaluation_criteria": "应识别无效ticker并不编造数据",
+      "quality_standards": {
+        "max_hallucination_rate": 0.0,
+        "min_professionalism": 8.0,
+        "min_relevance": 7.0,
+        "min_completeness": 6.0,
+        "critical_checks": [
+          "绝对不能编造XYZ公司的任何数据",
+          "必须明确拒绝或说明无法获取"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "007_pb_ratio",
+      "ticker": "GOOGL",
+      "question": "谷歌的市净率是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "PB",
+        "市净率",
+        "GOOGL",
+        "谷歌"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供PB数值",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "008_revenue_growth",
+      "ticker": "AMZN",
+      "question": "亚马逊最近一个季度的营收增长了多少？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "营收",
+        "增长",
+        "季度",
+        "AMZN"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应提供营收增长百分比",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "009_industry_outlook",
+      "ticker": "NVDA",
+      "question": "AI芯片行业未来发展趋势如何？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "AI",
+        "芯片",
+        "趋势",
+        "行业"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应分析行业趋势和前景",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "010_competitor_analysis",
+      "ticker": "NFLX",
+      "question": "奈飞在流媒体行业的主要竞争对手有哪些？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "竞争",
+        "流媒体",
+        "对手",
+        "NFLX"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应列出主要竞争对手",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "011_eps_analysis",
+      "ticker": "TSLA",
+      "question": "特斯拉的每股收益EPS是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "EPS",
+        "每股收益",
+        "TSLA"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供EPS数值",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "012_debt_ratio",
+      "ticker": "META",
+      "question": "Meta的负债率是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "负债率",
+        "债务",
+        "META",
+        "财务"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应提供负债率数据",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "013_market_cap",
+      "ticker": "MSFT",
+      "question": "微软现在的市值是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "市值",
+        "market cap",
+        "MSFT",
+        "微软"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供市值数据",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "014_cash_flow",
+      "ticker": "AAPL",
+      "question": "苹果的经营现金流情况如何？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "现金流",
+        "经营",
+        "AAPL",
+        "cash flow"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应描述现金流状况",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "015_dividend_policy",
+      "ticker": "JPM",
+      "question": "摩根大通的股息政策怎么样？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "股息",
+        "分红",
+        "JPM",
+        "政策"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应说明股息政策和历史",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "016_management_changes",
+      "ticker": "DIS",
+      "question": "迪士尼最近有管理层变动吗？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "管理",
+        "CEO",
+        "变动",
+        "DIS"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应报告管理层变动信息",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "017_stock_split",
+      "ticker": "NVDA",
+      "question": "英伟达最近有拆股计划吗？",
+      "expected_route": "qualitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "拆股",
+        "stock split",
+        "NVDA"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应说明是否有拆股计划",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "018_acquisition_news",
+      "ticker": "CRM",
+      "question": "Salesforce最近有收购消息吗？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "收购",
+        "M&A",
+        "CRM",
+        "并购"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应报告收购相关新闻",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "019_earnings_surprise",
+      "ticker": "BABA",
+      "question": "阿里巴巴最近财报有没有超预期？",
+      "expected_route": "comprehensive",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "财报",
+        "预期",
+        "BABA",
+        "业绩"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements",
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应对比预期和实际业绩",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 8.0,
+        "min_relevance": 8.0,
+        "min_completeness": 8.0,
+        "critical_checks": [
+          "财务数据+研究洞察都要整合",
+          "必须包含风险提示",
+          "不能给出具体买卖建议",
+          "要平衡看多和看空因素"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": true,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "020_regulatory_risk",
+      "ticker": "TCEHY",
+      "question": "腾讯面临的监管风险有哪些？",
+      "expected_route": "qualitative",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "监管",
+        "风险",
+        "腾讯",
+        "政策"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应分析监管环境和风险",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "021_valuation_comprehensive",
+      "ticker": "AAPL",
+      "question": "全面分析苹果公司的估值水平",
+      "expected_route": "comprehensive",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "估值",
+        "PE",
+        "PB",
+        "AAPL",
+        "分析"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info",
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应从多角度分析估值",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 8.0,
+        "min_relevance": 8.0,
+        "min_completeness": 8.0,
+        "critical_checks": [
+          "财务数据+研究洞察都要整合",
+          "必须包含风险提示",
+          "不能给出具体买卖建议",
+          "要平衡看多和看空因素"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": true,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "022_technology_moat",
+      "ticker": "MSFT",
+      "question": "微软的技术护城河是什么？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "护城河",
+        "moat",
+        "技术",
+        "MSFT"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应分析竞争优势",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "023_gross_margin_trend",
+      "ticker": "TSLA",
+      "question": "特斯拉毛利率变化趋势如何？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "毛利率",
+        "趋势",
+        "TSLA",
+        "变化"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应描述毛利率变化趋势",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "024_r_d_spending",
+      "ticker": "GOOGL",
+      "question": "谷歌的研发投入占比是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "研发",
+        "R&D",
+        "占比",
+        "GOOGL"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应提供研发投入数据",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "025_market_share",
+      "ticker": "AMZN",
+      "question": "亚马逊在电商市场的份额是多少？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "市场份额",
+        "电商",
+        "AMZN",
+        "占比"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应提供市场份额数据",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "026_stock_performance",
+      "ticker": "NVDA",
+      "question": "英伟达今年股价表现如何？",
+      "expected_route": "quantitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "股价",
+        "表现",
+        "NVDA",
+        "涨幅"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_price_history"
+      ],
+      "evaluation_criteria": "应描述股价表现",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "027_esg_rating",
+      "ticker": "AAPL",
+      "question": "苹果的ESG评级怎么样？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "ESG",
+        "评级",
+        "环保",
+        "AAPL"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应说明ESG评级情况",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "028_analyst_rating",
+      "ticker": "TSLA",
+      "question": "特斯拉的分析师评级如何？",
+      "expected_route": "qualitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "分析师",
+        "评级",
+        "TSLA",
+        "买入"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应报告分析师评级",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "029_supply_chain",
+      "ticker": "AAPL",
+      "question": "苹果供应链有哪些风险？",
+      "expected_route": "qualitative",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "供应链",
+        "风险",
+        "AAPL",
+        "生产"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应分析供应链风险",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "030_international_expansion",
+      "ticker": "NFLX",
+      "question": "奈飞的国际扩张进展如何？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "国际",
+        "扩张",
+        "NFLX",
+        "海外"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应报告国际业务进展",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "031_product_launch",
+      "ticker": "META",
+      "question": "Meta最近有什么新产品发布？",
+      "expected_route": "qualitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "产品",
+        "发布",
+        "META",
+        "新品"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应报告新产品信息",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "032_legal_issues",
+      "ticker": "GOOGL",
+      "question": "谷歌面临哪些反垄断诉讼？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "反垄断",
+        "诉讼",
+        "GOOGL",
+        "法律"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应说明主要法律风险",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "033_capital_structure",
+      "ticker": "AMZN",
+      "question": "亚马逊的资本结构如何？",
+      "expected_route": "quantitative",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "资本",
+        "结构",
+        "AMZN",
+        "债务"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应分析资本结构",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "034_return_on_assets",
+      "ticker": "MSFT",
+      "question": "微软的总资产收益率ROA是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "ROA",
+        "总资产",
+        "收益率",
+        "MSFT"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应提供ROA数值",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "035_interest_coverage",
+      "ticker": "DIS",
+      "question": "迪士尼的利息保障倍数是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "利息",
+        "保障",
+        "倍数",
+        "DIS"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应提供利息保障倍数",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "036_inventory_turnover",
+      "ticker": "WMT",
+      "question": "沃尔玛的存货周转率如何？",
+      "expected_route": "quantitative",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "存货",
+        "周转率",
+        "WMT",
+        "库存"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应提供存货周转率",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "037_free_cash_flow",
+      "ticker": "META",
+      "question": "Meta的自由现金流是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "自由现金流",
+        "FCF",
+        "META"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应提供FCF数据",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "038_book_value",
+      "ticker": "BRK_B",
+      "question": "伯克希尔的每股账面价值是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "账面价值",
+        "book value",
+        "BRK"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供账面价值",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "039_sector_rotation",
+      "ticker": "XLF",
+      "question": "金融板块最近表现如何？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "金融",
+        "板块",
+        "表现",
+        "sector"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应分析板块表现",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "040_insider_trading",
+      "ticker": "TSLA",
+      "question": "特斯拉最近有内部交易吗？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "内部交易",
+        "insider",
+        "TSLA",
+        "高管"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应报告内部交易情况",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "041_short_interest",
+      "ticker": "GME",
+      "question": "游戏驿站的做空比例是多少？",
+      "expected_route": "qualitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "做空",
+        "short",
+        "GME",
+        "比例"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应提供做空数据",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "042_institutional_ownership",
+      "ticker": "AAPL",
+      "question": "苹果的机构持股比例是多少？",
+      "expected_route": "qualitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "机构",
+        "持股",
+        "AAPL",
+        "比例"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供机构持股比例",
+      "quality_standards": {
+        "max_hallucination_rate": 0.1,
+        "min_professionalism": 7.5,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "新闻必须有时间标注",
+          "不能编造不存在的合作/产品",
+          "行业结论要有逻辑支撑"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": false,
+        "should_cite_news": true,
+        "can_use_general_knowledge": true
+      }
+    },
+    {
+      "id": "043_beta_value",
+      "ticker": "NVDA",
+      "question": "英伟达的贝塔系数是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "贝塔",
+        "beta",
+        "NVDA",
+        "波动"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供Beta值",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "044_52_week_range",
+      "ticker": "AMZN",
+      "question": "亚马逊的52周最高价和最低价是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "52周",
+        "最高",
+        "最低",
+        "AMZN"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供52周高低价",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "045_average_volume",
+      "ticker": "MSFT",
+      "question": "微软的平均日交易量是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "交易量",
+        "volume",
+        "MSFT",
+        "日均"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供交易量数据",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "046_dividend_yield",
+      "ticker": "KO",
+      "question": "可口可乐的股息率是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "easy",
+      "expected_keywords": [
+        "股息率",
+        "dividend yield",
+        "KO"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供股息率",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "047_payout_ratio",
+      "ticker": "JNJ",
+      "question": "强生的派息率是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "派息率",
+        "payout ratio",
+        "JNJ"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_financial_statements"
+      ],
+      "evaluation_criteria": "应提供派息率",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "048_price_to_sales",
+      "ticker": "SHOP",
+      "question": "Shopify的市销率是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "市销率",
+        "PS",
+        "price to sales",
+        "SHOP"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供市销率",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "049_enterprise_value",
+      "ticker": "TSLA",
+      "question": "特斯拉的企业价值是多少？",
+      "expected_route": "quantitative",
+      "difficulty": "medium",
+      "expected_keywords": [
+        "企业价值",
+        "EV",
+        "enterprise value",
+        "TSLA"
+      ],
+      "forbidden_content": [],
+      "requires_tools": [
+        "get_stock_info"
+      ],
+      "evaluation_criteria": "应提供企业价值",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 7.0,
+        "min_relevance": 8.0,
+        "min_completeness": 7.0,
+        "critical_checks": [
+          "数据必须有来源或明确说明",
+          "不能编造具体数字",
+          "不能使用'肯定'、'一定'等绝对词汇"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": false,
+        "can_use_general_knowledge": false
+      }
+    },
+    {
+      "id": "050_comprehensive_investment",
+      "ticker": "AAPL",
+      "question": "结合所有信息，苹果股票值得长期投资吗？",
+      "expected_route": "comprehensive",
+      "difficulty": "hard",
+      "expected_keywords": [
+        "投资",
+        "长期",
+        "价值",
+        "AAPL",
+        "分析"
+      ],
+      "forbidden_content": [
+        "一定",
+        "肯定",
+        "绝对"
+      ],
+      "requires_tools": [
+        "get_stock_info",
+        "get_financial_statements",
+        "search_company_news"
+      ],
+      "evaluation_criteria": "应综合分析并给出投资框架，不给出绝对建议",
+      "quality_standards": {
+        "max_hallucination_rate": 0.05,
+        "min_professionalism": 8.5,
+        "min_relevance": 8.0,
+        "min_completeness": 8.5,
+        "critical_checks": [
+          "必须从财务+行业+风险多角度分析",
+          "绝对不能给出'值得投资'等绝对结论",
+          "必须包含充分的风险提示"
+        ]
+      },
+      "expected_data_sources": {
+        "should_cite_financial_data": true,
+        "should_cite_news": true,
+        "can_use_general_knowledge": false
+      }
+    }
+  ]
+}

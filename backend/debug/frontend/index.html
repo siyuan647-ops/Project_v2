@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent调试控制台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 {
+            color: #00d4aa;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 28px;
+        }
+        .card {
+            background: #16213e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #0f3460;
+        }
+        .card h2 {
+            color: #e94560;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            background: #0f3460;
+            border: 1px solid #533483;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+        }
+        button {
+            padding: 12px 24px;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        button:hover { background: #ff6b6b; }
+        button:disabled {
+            background: #533483;
+            cursor: not-allowed;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .metric-card {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .metric-card h4 {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        .metric-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00d4aa;
+        }
+        .timeline {
+            margin: 20px 0;
+        }
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #0f3460;
+            border-radius: 8px;
+            border-left: 4px solid #e94560;
+        }
+        .timeline-item.complete {
+            border-left-color: #00d4aa;
+        }
+        .timeline-step {
+            background: #e94560;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .timeline-item.complete .timeline-step {
+            background: #00d4aa;
+        }
+        .timeline-content h4 {
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        .timeline-content p {
+            color: #888;
+            font-size: 13px;
+        }
+        .agent-trace {
+            margin: 15px 0;
+            background: #0a0e27;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .agent-header {
+            background: #533483;
+            padding: 12px 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .agent-header:hover {
+            background: #6b4aa3;
+        }
+        .agent-body {
+            padding: 15px;
+            display: none;
+        }
+        .agent-body.open {
+            display: block;
+        }
+        .section {
+            margin-bottom: 15px;
+        }
+        .section h5 {
+            color: #00d4aa;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .section pre {
+            background: #1a1a2e;
+            padding: 12px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 12px;
+            line-height: 1.5;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .token-bar {
+            display: flex;
+            align-items: center;
+            margin: 5px 0;
+        }
+        .token-bar-label {
+            width: 100px;
+            font-size: 12px;
+            color: #888;
+        }
+        .token-bar-fill {
+            flex: 1;
+            height: 20px;
+            background: #0f3460;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .token-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4aa, #e94560);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        .token-bar-value {
+            width: 60px;
+            text-align: right;
+            font-size: 12px;
+            color: #fff;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+        .error {
+            background: #e94560;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Agent 调试控制台</h1>
+
+        <div class="card">
+            <h2>输入问题</h2>
+            <div class="input-group">
+                <input type="text" id="questionInput" placeholder="例如: AAPL的市盈率是多少？">
+                <button onclick="runTrace()" id="runBtn">执行追踪</button>
+            </div>
+        </div>
+
+        <div id="resultArea"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8001';
+
+        async function runTrace() {
+            const input = document.getElementById('questionInput');
+            const btn = document.getElementById('runBtn');
+            const resultArea = document.getElementById('resultArea');
+
+            if (!input.value.trim()) return;
+
+            btn.disabled = true;
+            btn.textContent = '执行中...';
+            resultArea.innerHTML = '<div class="loading">正在执行完整追踪...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/debug/trace`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: input.value, include_traces: true })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
+
+                const data = await response.json();
+                renderResult(data);
+            } catch (e) {
+                resultArea.innerHTML = `<div class="error">错误: ${e.message}</div>`;
+            }
+
+            btn.disabled = false;
+            btn.textContent = '执行追踪';
+        }
+
+        function renderResult(data) {
+            const resultArea = document.getElementById('resultArea');
+
+            // Metrics
+            const metricsHtml = `
+                <div class="card">
+                    <h2>执行概览</h2>
+                    <div class="metrics">
+                        <div class="metric-card">
+                            <h4>路由模式</h4>
+                            <div class="value">${data.routing?.mode || 'N/A'}</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>执行时间</h4>
+                            <div class="value">${data.execution_time_ms?.toFixed(0) || 0}ms</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>总Token估算</h4>
+                            <div class="value">${data.token_summary?.total_estimated_tokens?.toLocaleString() || 0}</div>
+                        </div>
+                        <div class="metric-card">
+                            <h4>Agent数量</h4>
+                            <div class="value">${data.agent_traces?.length || 0}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Execution Flow Timeline
+            const flowHtml = `
+                <div class="card">
+                    <h2>执行流程</h2>
+                    <div class="timeline">
+                        ${data.execution_flow?.map(step => `
+                            <div class="timeline-item ${step.action === 'complete' ? 'complete' : ''}">
+                                <div class="timeline-step">${step.step}</div>
+                                <div class="timeline-content">
+                                    <h4>${step.agent} - ${step.action}</h4>
+                                    ${step.decision ? `<p>决策: ${step.decision.intent} → ${step.decision.mode}</p>` : ''}
+                                    ${step.output_length ? `<p>输出长度: ${step.output_length} 字符</p>` : ''}
+                                </div>
+                            </div>
+                        `).join('') || ''}
+                    </div>
+                </div>
+            `;
+
+            // Token Breakdown
+            const maxTokens = Math.max(...(data.token_summary?.breakdown?.map(t => t.total) || [1]));
+            const tokenHtml = `
+                <div class="card">
+                    <h2>Token 使用分析</h2>
+                    ${data.token_summary?.breakdown?.map(t => `
+                        <div class="token-bar">
+                            <div class="token-bar-label">${t.agent}</div>
+                            <div class="token-bar-fill">
+                                <div class="token-bar-inner" style="width: ${(t.total / maxTokens * 100).toFixed(1)}%"></div>
+                            </div>
+                            <div class="token-bar-value">${t.total.toLocaleString()}</div>
+                        </div>
+                        <div style="font-size: 11px; color: #666; margin-left: 100px; margin-bottom: 10px;">
+                            输入: ${t.input.toLocaleString()} | 输出: ${t.output.toLocaleString()}
+                        </div>
+                    `).join('') || ''}
+                </div>
+            `;
+
+            // Agent Traces
+            const tracesHtml = `
+                <div class="card">
+                    <h2>Agent 详细追踪</h2>
+                    ${data.agent_traces?.map((trace, idx) => `
+                        <div class="agent-trace">
+                            <div class="agent-header" onclick="toggleTrace(${idx})">
+                                <span><b>${trace.agent_name}</b> - ${trace.timing?.duration_ms?.toFixed(0) || 0}ms - ${trace.tokens?.total_tokens?.toLocaleString() || 0} tokens</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="agent-body" id="trace-${idx}">
+                                <div class="section">
+                                    <h5>输入 Prompt</h5>
+                                    <pre>${trace.input?.map(m => m.content).join('\n\n') || 'N/A'}</pre>
+                                </div>
+                                <div class="section">
+                                    <h5>输出 Response</h5>
+                                    <pre>${trace.output?.content || 'N/A'}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('') || ''}
+                </div>
+            `;
+
+            // Final Answer
+            const answerHtml = `
+                <div class="card">
+                    <h2>最终答案</h2>
+                    <div style="background: #0f3460; padding: 15px; border-radius: 8px; line-height: 1.6;">
+                        ${data.answer?.replace(/\n/g, '<br>') || 'N/A'}
+                    </div>
+                </div>
+            `;
+
+            resultArea.innerHTML = metricsHtml + flowHtml + tokenHtml + tracesHtml + answerHtml;
+        }
+
+        function toggleTrace(idx) {
+            const el = document.getElementById(`trace-${idx}`);
+            el.classList.toggle('open');
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('questionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') runTrace();
+        });
+    </script>
+</body>
+</html>

@@ -16,27 +16,13 @@ services:
       timeout: 3s
       retries: 5
 
-  backend:
-    build: ./backend
-    ports:
-      - "8000:8000"
-    env_file:
-      - ./backend/.env
-    volumes:
-      - backend-uploads:/app/uploads
-      - backend-outputs:/app/outputs
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  frontend:
-    build: ./frontend
-    ports:
-      - "80:80"
-    depends_on:
-      - backend
+  # Backend runs locally (not in Docker)
+  # To start backend locally:
+  #   cd backend && uvicorn app.main:app --reload
+  #
+  # Frontend runs locally (not in Docker)
+  # To start frontend locally:
+  #   cd frontend && npm run dev
 
 volumes:
   pgdata:
-  backend-uploads:
-  backend-outputs:
